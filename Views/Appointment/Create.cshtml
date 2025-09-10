@@ -1,0 +1,358 @@
+@model HospitalManagement.Models.Appointment
+
+@{
+    ViewData["Title"] = "Schedule New Appointment";
+}
+
+<div class="row">
+    <div class="col-md-10 offset-md-1">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas fa-calendar-plus"></i> @ViewData["Title"]
+                </h4>
+            </div>
+            <div class="card-body">
+                <form asp-action="Create">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                    
+                    <!-- Patient and Doctor Selection -->
+                    <div class="row">
+                        <div class="col-12">
+                            <h5 class="text-primary mb-3"><i class="fas fa-users"></i> Patient & Doctor Information</h5>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label asp-for="PatientId" class="form-label">Patient *</label>
+                                <select asp-for="PatientId" class="form-select" asp-items="ViewBag.PatientId" id="patientSelect">
+                                    <option value="">Select a patient</option>
+                                </select>
+                                <span asp-validation-for="PatientId" class="text-danger"></span>
+                                <div class="form-text">
+                                    <a href="#" onclick="showNewPatientModal()" class="text-decoration-none">
+                                        <i class="fas fa-plus"></i> Add New Patient
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label asp-for="DoctorId" class="form-label">Doctor *</label>
+                                <select asp-for="DoctorId" class="form-select" asp-items="ViewBag.DoctorId" id="doctorSelect">
+                                    <option value="">Select a doctor</option>
+                                </select>
+                                <span asp-validation-for="DoctorId" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Patient Information Display -->
+                    <div id="patientInfo" class="alert alert-info" style="display: none;">
+                        <h6><i class="fas fa-info-circle"></i> Patient Information</h6>
+                        <div id="patientDetails"></div>
+                    </div>
+
+                    <!-- Doctor Information Display -->
+                    <div id="doctorInfo" class="alert alert-info" style="display: none;">
+                        <h6><i class="fas fa-info-circle"></i> Doctor Information</h6>
+                        <div id="doctorDetails"></div>
+                    </div>
+
+                    <!-- Appointment Details -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <h5 class="text-primary mb-3"><i class="fas fa-calendar-alt"></i> Appointment Details</h5>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group mb-3">
+                                <label asp-for="AppointmentDate" class="form-label">Date *</label>
+                                <input asp-for="AppointmentDate" class="form-control" type="date" id="appointmentDate" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                                <span asp-validation-for="AppointmentDate" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group mb-3">
+                                <label asp-for="AppointmentTime" class="form-label">Time *</label>
+                                <select asp-for="AppointmentTime" id="appointmentTime" class="form-select" required>
+                                    <option value="">Select time</option>
+                                </select>
+                                <span asp-validation-for="AppointmentTime" class="text-danger"></span>
+                                <div class="form-text">Available time slots will appear after selecting date and doctor</div>
+                                <div id="timeSlotsLoading" class="form-text text-info" style="display: none;">
+                                    <i class="fas fa-spinner fa-spin"></i> Loading available time slots...
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group mb-3">
+                                <label asp-for="Duration" class="form-label">Duration (minutes) *</label>
+                                <select asp-for="Duration" class="form-select">
+                                    <option value="">Select duration</option>
+                                    <option value="15">15 minutes</option>
+                                    <option value="30" selected>30 minutes</option>
+                                    <option value="45">45 minutes</option>
+                                    <option value="60">1 hour</option>
+                                    <option value="90">1.5 hours</option>
+                                    <option value="120">2 hours</option>
+                                </select>
+                                <span asp-validation-for="Duration" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label asp-for="AppointmentType" class="form-label">Appointment Type *</label>
+                                <select asp-for="AppointmentType" class="form-select" asp-items="Html.GetEnumSelectList<AppointmentType>()">
+                                    <option value="">Select appointment type</option>
+                                </select>
+                                <span asp-validation-for="AppointmentType" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label asp-for="Status" class="form-label">Status</label>
+                                <select asp-for="Status" class="form-select">
+                                    <option value="Scheduled" selected>Scheduled</option>
+                                    <option value="Confirmed">Confirmed</option>
+                                </select>
+                                <span asp-validation-for="Status" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Reason and Notes -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <h5 class="text-primary mb-3"><i class="fas fa-notes-medical"></i> Additional Information</h5>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="Reason" class="form-label">Reason for Visit *</label>
+                        <textarea asp-for="Reason" class="form-control" rows="3" placeholder="Please describe the reason for this appointment"></textarea>
+                        <span asp-validation-for="Reason" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="Notes" class="form-label">Additional Notes</label>
+                        <textarea asp-for="Notes" class="form-control" rows="2" placeholder="Any additional notes or special instructions"></textarea>
+                        <span asp-validation-for="Notes" class="text-danger"></span>
+                    </div>
+
+                    <!-- Consultation Fee -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label asp-for="ConsultationFee" class="form-label">Consultation Fee</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input asp-for="ConsultationFee" class="form-control" type="number" step="0.01" min="0" placeholder="0.00" readonly />
+                                </div>
+                                <span asp-validation-for="ConsultationFee" class="text-danger"></span>
+                                <div class="form-text">Fee will be automatically set based on selected doctor</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label class="form-label">Payment Status</label>
+                                <div class="form-control-plaintext">
+                                    <span class="badge bg-warning">Pending</span>
+                                </div>
+                                <div class="form-text">Payment can be processed after appointment confirmation</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="form-group mt-4">
+                        <button type="submit" class="btn btn-primary" id="submitBtn">
+                            <i class="fas fa-calendar-check"></i> Schedule Appointment
+                        </button>
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to List
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden input for combined datetime -->
+<input type="hidden" id="hiddenDateTime" name="AppointmentDate" />
+
+<style>
+    .form-label {
+        font-weight: 600;
+        color: #495057;
+    }
+    
+    .text-primary {
+        color: #0d6efd !important;
+    }
+    
+    .alert-info {
+        border-left: 4px solid #0dcaf0;
+    }
+    
+    .card {
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        border: 1px solid rgba(0, 0, 0, 0.125);
+    }
+    
+    .form-text a {
+        color: #0d6efd;
+    }
+    
+    .form-text a:hover {
+        color: #0a58ca;
+    }
+</style>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script src="https://kit.fontawesome.com/your-fontawesome-kit.js" crossorigin="anonymous"></script>
+    
+    <script>
+        $(document).ready(function() {
+            // Patient selection change
+            $('#patientSelect').change(function() {
+                const patientId = $(this).val();
+                if (patientId) {
+                    // Fetch and display patient information
+                    $.get('@Url.Action("GetPatientInfo", "Appointment")', { patientId: patientId })
+                        .done(function(data) {
+                            $('#patientDetails').html(`
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <strong>Name:</strong> ${data.firstName} ${data.lastName}<br>
+                                        <strong>Phone:</strong> ${data.phone}<br>
+                                        <strong>Email:</strong> ${data.email}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Age:</strong> ${data.age} years<br>
+                                        <strong>Gender:</strong> ${data.gender}<br>
+                                        <strong>Blood Type:</strong> ${data.bloodType || 'Not specified'}
+                                    </div>
+                                </div>
+                            `);
+                            $('#patientInfo').show();
+                        });
+                } else {
+                    $('#patientInfo').hide();
+                }
+            });
+            
+            // Doctor selection change
+            $('#doctorSelect').change(function() {
+                const doctorId = $(this).val();
+                if (doctorId) {
+                    // Fetch and display doctor information
+                    $.get('@Url.Action("GetDoctorInfo", "Appointment")', { doctorId: doctorId })
+                        .done(function(data) {
+                            $('#doctorDetails').html(`
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <strong>Name:</strong> Dr. ${data.firstName} ${data.lastName}<br>
+                                        <strong>Specialization:</strong> ${data.specialization}<br>
+                                        <strong>Department:</strong> ${data.departmentName}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Experience:</strong> ${data.yearsOfExperience} years<br>
+                                        <strong>Consultation Fee:</strong> $${data.consultationFee}<br>
+                                        <strong>Available:</strong> ${data.availableFrom} - ${data.availableTo}
+                                    </div>
+                                </div>
+                            `);
+                            $('#doctorInfo').show();
+                            
+                            // Set consultation fee
+                            $('input[name="ConsultationFee"]').val(data.consultationFee);
+                            
+                            // Update available time slots
+                            updateTimeSlots();
+                        });
+                } else {
+                    $('#doctorInfo').hide();
+                    $('input[name="ConsultationFee"]').val('');
+                    $('#appointmentTime').html('<option value="">Select time</option>');
+                }
+            });
+            
+            // Date change
+            $('#appointmentDate').change(function() {
+                updateTimeSlots();
+            });
+            
+            // Update time slots based on doctor and date
+            function updateTimeSlots() {
+                const doctorId = $('#doctorSelect').val();
+                const date = $('#appointmentDate').val();
+                
+                if (doctorId && date) {
+                    $('#timeSlotsLoading').show();
+                    $('#appointmentTime').prop('disabled', true);
+                    
+                    $.get('@Url.Action("GetAvailableTimeSlots", "Appointment")', { 
+                        doctorId: doctorId, 
+                        date: date 
+                    })
+                    .done(function(response) {
+                        let options = '<option value="">Select time</option>';
+                        
+                        if (response.success && response.timeSlots) {
+                            response.timeSlots.forEach(function(slot) {
+                                const className = slot.isAvailable ? '' : 'text-muted';
+                                const disabled = slot.isAvailable ? '' : 'disabled';
+                                options += `<option value="${slot.startTime}" class="${className}" ${disabled}>${slot.displayTime} ${slot.isAvailable ? '' : '(Unavailable)'}</option>`;
+                            });
+                        } else {
+                            options += '<option value="" disabled>No available slots</option>';
+                        }
+                        
+                        $('#appointmentTime').html(options);
+                    })
+                    .fail(function() {
+                        $('#appointmentTime').html('<option value="" disabled>Error loading time slots</option>');
+                    })
+                    .always(function() {
+                        $('#timeSlotsLoading').hide();
+                        $('#appointmentTime').prop('disabled', false);
+                    });
+                } else {
+                    $('#appointmentTime').html('<option value="">Select time</option>');
+                }
+            }
+            
+            // Form submission
+            $('form').submit(function(e) {
+                const date = $('#appointmentDate').val();
+                const time = $('#appointmentTime').val();
+                
+                if (date && time) {
+                    const combinedDateTime = date + 'T' + time;
+                    $('#hiddenDateTime').val(combinedDateTime);
+                } else {
+                    e.preventDefault();
+                    alert('Please select both date and time for the appointment.');
+                    return false;
+                }
+            });
+        });
+        
+        function showNewPatientModal() {
+            // This would open a modal or redirect to patient creation
+            if (confirm('Would you like to create a new patient record?')) {
+                window.open('@Url.Action("Create", "Patient")', '_blank');
+            }
+        }
+    </script>
+}

@@ -1,0 +1,365 @@
+@model HospitalManagement.Models.Appointment
+
+@{
+    ViewData["Title"] = "Appointment Details";
+}
+
+<div class="row">
+    <div class="col-md-10 offset-md-1">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">
+                    <i class="fas fa-calendar-alt"></i> @ViewData["Title"]
+                </h4>
+                <div>
+                    @switch (Model.Status)
+                    {
+                        case AppointmentStatus.Scheduled:
+                            <span class="badge bg-warning text-dark fs-6">Scheduled</span>
+                            break;
+                        case AppointmentStatus.Confirmed:
+                            <span class="badge bg-info fs-6">Confirmed</span>
+                            break;
+                        case AppointmentStatus.InProgress:
+                            <span class="badge bg-primary fs-6">In Progress</span>
+                            break;
+                        case AppointmentStatus.Completed:
+                            <span class="badge bg-success fs-6">Completed</span>
+                            break;
+                        case AppointmentStatus.Cancelled:
+                            <span class="badge bg-danger fs-6">Cancelled</span>
+                            break;
+                        case AppointmentStatus.NoShow:
+                            <span class="badge bg-dark fs-6">No Show</span>
+                            break;
+                    }
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- Appointment Overview -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="alert alert-light border">
+                            <div class="row">
+                                <div class="col-md-3 text-center">
+                                    <i class="fas fa-calendar-day fa-2x text-primary mb-2"></i>
+                                    <h6 class="mb-1">Date</h6>
+                                    <p class="mb-0 fw-bold">@Model.AppointmentDate.ToString("MMM dd, yyyy")</p>
+                                </div>
+                                <div class="col-md-3 text-center">
+                                    <i class="fas fa-clock fa-2x text-info mb-2"></i>
+                                    <h6 class="mb-1">Time</h6>
+                                    <p class="mb-0 fw-bold">@Model.AppointmentDate.ToString("hh:mm tt")</p>
+                                </div>
+                                <div class="col-md-3 text-center">
+                                    <i class="fas fa-hourglass-half fa-2x text-warning mb-2"></i>
+                                    <h6 class="mb-1">Duration</h6>
+                                    <p class="mb-0 fw-bold">@Model.Duration minutes</p>
+                                </div>
+                                <div class="col-md-3 text-center">
+                                    <i class="fas fa-dollar-sign fa-2x text-success mb-2"></i>
+                                    <h6 class="mb-1">Fee</h6>
+                                    <p class="mb-0 fw-bold">$@Model.ConsultationFee</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Patient Information -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h5 class="text-primary mb-3">
+                            <i class="fas fa-user"></i> Patient Information
+                        </h5>
+                    </div>
+                </div>
+                
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="avatar-lg me-3">
+                                        <div class="avatar-initial rounded-circle bg-primary text-white">
+                                            @Model.Patient.FirstName.Substring(0, 1)@Model.Patient.LastName.Substring(0, 1)
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-1">@Model.Patient.FirstName @Model.Patient.LastName</h6>
+                                        <p class="text-muted mb-0">Patient ID: #@Model.Patient.Id</p>
+                                    </div>
+                                </div>
+                                
+                                <dl class="row mb-0">
+                                    <dt class="col-sm-4">Email:</dt>
+                                    <dd class="col-sm-8">@Model.Patient.Email</dd>
+                                    
+                                    <dt class="col-sm-4">Phone:</dt>
+                                    <dd class="col-sm-8">@Model.Patient.Phone</dd>
+                                    
+                                    <dt class="col-sm-4">Age:</dt>
+                                    <dd class="col-sm-8">@((DateTime.Now - Model.Patient.DateOfBirth).Days / 365) years</dd>
+                                    
+                                    <dt class="col-sm-4">Gender:</dt>
+                                    <dd class="col-sm-8">@Model.Patient.Gender</dd>
+                                    
+                                    <dt class="col-sm-4">Blood Type:</dt>
+                                    <dd class="col-sm-8">@(Model.Patient.BloodType ?? "Not specified")</dd>
+                                </dl>
+                                
+                                <div class="mt-3">
+                                    <a asp-controller="Patient" asp-action="Details" asp-route-id="@Model.Patient.Id" 
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye"></i> View Full Profile
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Doctor Information -->
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="avatar-lg me-3">
+                                        <div class="avatar-initial rounded-circle bg-success text-white">
+                                            @Model.Doctor.FirstName.Substring(0, 1)@Model.Doctor.LastName.Substring(0, 1)
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-1">Dr. @Model.Doctor.FirstName @Model.Doctor.LastName</h6>
+                                        <p class="text-muted mb-0">@Model.Doctor.Specialization</p>
+                                    </div>
+                                </div>
+                                
+                                <dl class="row mb-0">
+                                    <dt class="col-sm-4">Department:</dt>
+                                    <dd class="col-sm-8">
+                                        <span class="badge bg-info">@Model.Doctor.Department.Name</span>
+                                    </dd>
+                                    
+                                    <dt class="col-sm-4">Email:</dt>
+                                    <dd class="col-sm-8">@Model.Doctor.Email</dd>
+                                    
+                                    <dt class="col-sm-4">Phone:</dt>
+                                    <dd class="col-sm-8">@Model.Doctor.Phone</dd>
+                                    
+                                    <dt class="col-sm-4">Experience:</dt>
+                                    <dd class="col-sm-8">@Model.Doctor.YearsOfExperience years</dd>
+                                    
+                                    <dt class="col-sm-4">License:</dt>
+                                    <dd class="col-sm-8">@Model.Doctor.LicenseNumber</dd>
+                                </dl>
+                                
+                                <div class="mt-3">
+                                    <a asp-controller="Doctor" asp-action="Details" asp-route-id="@Model.Doctor.Id" 
+                                       class="btn btn-sm btn-outline-success">
+                                        <i class="fas fa-eye"></i> View Full Profile
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Appointment Details -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h5 class="text-primary mb-3">
+                            <i class="fas fa-info-circle"></i> Appointment Details
+                        </h5>
+                    </div>
+                </div>
+                
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <dl class="row">
+                            <dt class="col-sm-4">Type:</dt>
+                            <dd class="col-sm-8">
+                                @if (Model.AppointmentType == AppointmentType.Consultation)
+                                {
+                                    <span class="badge bg-primary">Consultation</span>
+                                }
+                                else if (Model.AppointmentType == AppointmentType.FollowUp)
+                                {
+                                    <span class="badge bg-secondary">Follow-up</span>
+                                }
+                                else if (Model.AppointmentType == AppointmentType.Emergency)
+                                {
+                                    <span class="badge bg-danger">Emergency</span>
+                                }
+                                else if (Model.AppointmentType == AppointmentType.Routine)
+                                {
+                                    <span class="badge bg-success">Routine</span>
+                                }
+                            </dd>
+                            
+                            <dt class="col-sm-4">Created:</dt>
+                            <dd class="col-sm-8">@Model.CreatedDate.ToString("MMM dd, yyyy hh:mm tt")</dd>
+                            
+                            <dt class="col-sm-4">Last Updated:</dt>
+                            <dd class="col-sm-8">@Model.UpdatedDate?.ToString("MMM dd, yyyy hh:mm tt") ?? "Not updated"</dd>
+                        </dl>
+                    </div>
+                    <div class="col-md-6">
+                        <dl class="row">
+                            <dt class="col-sm-4">Reason:</dt>
+                            <dd class="col-sm-8">@Model.Reason</dd>
+                            
+                            @if (!string.IsNullOrEmpty(Model.Notes))
+                            {
+                                <dt class="col-sm-4">Notes:</dt>
+                                <dd class="col-sm-8">@Model.Notes</dd>
+                            }
+                        </dl>
+                    </div>
+                </div>
+
+                <!-- Medical Information -->
+                @if (!string.IsNullOrEmpty(Model.Patient.Allergies) || !string.IsNullOrEmpty(Model.Patient.MedicalHistory))
+                {
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h5 class="text-primary mb-3">
+                                <i class="fas fa-heartbeat"></i> Relevant Medical Information
+                            </h5>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-warning">
+                        @if (!string.IsNullOrEmpty(Model.Patient.Allergies))
+                        {
+                            <p class="mb-2"><strong>Allergies:</strong> @Model.Patient.Allergies</p>
+                        }
+                        @if (!string.IsNullOrEmpty(Model.Patient.MedicalHistory))
+                        {
+                            <p class="mb-0"><strong>Medical History:</strong> @Model.Patient.MedicalHistory</p>
+                        }
+                    </div>
+                }
+
+                <!-- Action Buttons -->
+                <div class="row">
+                    <div class="col-12">
+                        <div class="btn-group me-2" role="group">
+                            @if (Model.Status == AppointmentStatus.Scheduled || Model.Status == AppointmentStatus.Confirmed)
+                            {
+                                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">
+                                    <i class="fas fa-edit"></i> Edit Appointment
+                                </a>
+                            }
+                            
+                            @if (Model.Status != AppointmentStatus.Completed && Model.Status != AppointmentStatus.Cancelled)
+                            {
+                                <button type="button" class="btn btn-success" onclick="updateStatus(@Model.Id, 'Completed')">
+                                    <i class="fas fa-check"></i> Mark as Completed
+                                </button>
+                                <button type="button" class="btn btn-warning" onclick="updateStatus(@Model.Id, 'Cancelled')">
+                                    <i class="fas fa-times"></i> Cancel Appointment
+                                </button>
+                            }
+                        </div>
+                        
+                        <div class="btn-group" role="group">
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to List
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">
+                                <i class="fas fa-trash"></i> Delete
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .avatar-lg {
+        width: 60px;
+        height: 60px;
+    }
+    
+    .avatar-initial {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        font-weight: 600;
+    }
+    
+    .card {
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        border: 1px solid rgba(0, 0, 0, 0.125);
+    }
+    
+    .alert-light {
+        background-color: #f8f9fa;
+        border-color: #dee2e6;
+    }
+    
+    .text-primary {
+        color: #0d6efd !important;
+    }
+    
+    dl.row dt {
+        font-weight: 600;
+        color: #495057;
+    }
+    
+    dl.row dd {
+        color: #6c757d;
+    }
+    
+    .btn-group .btn {
+        margin-right: 0;
+    }
+    
+    .fs-6 {
+        font-size: 1rem !important;
+    }
+</style>
+
+@section Scripts {
+    <script src="https://kit.fontawesome.com/your-fontawesome-kit.js" crossorigin="anonymous"></script>
+    
+    <script>
+        function updateStatus(appointmentId, status) {
+            const statusText = status === 'Completed' ? 'completed' : 'cancelled';
+            
+            if (confirm(`Are you sure you want to mark this appointment as ${statusText}?`)) {
+                // Create a form and submit it
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '@Url.Action("UpdateStatus", "Appointment")';
+                
+                const idInput = document.createElement('input');
+                idInput.type = 'hidden';
+                idInput.name = 'id';
+                idInput.value = appointmentId;
+                
+                const statusInput = document.createElement('input');
+                statusInput.type = 'hidden';
+                statusInput.name = 'status';
+                statusInput.value = status;
+                
+                const tokenInput = document.createElement('input');
+                tokenInput.type = 'hidden';
+                tokenInput.name = '__RequestVerificationToken';
+                tokenInput.value = $('input[name="__RequestVerificationToken"]').val();
+                
+                form.appendChild(idInput);
+                form.appendChild(statusInput);
+                form.appendChild(tokenInput);
+                
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+    </script>
+}

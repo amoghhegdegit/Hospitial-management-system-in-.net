@@ -1,0 +1,293 @@
+@model HospitalManagement.Models.Appointment
+
+@{
+    ViewData["Title"] = "Delete Appointment";
+}
+
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-exclamation-triangle"></i> @ViewData["Title"]
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning" role="alert">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Warning!</strong> Are you sure you want to delete this appointment?
+                    This action cannot be undone.
+                </div>
+
+                @if (ViewBag.ErrorMessage != null)
+                {
+                    <div class="alert alert-danger" role="alert">
+                        <i class="fas fa-times-circle"></i>
+                        @ViewBag.ErrorMessage
+                    </div>
+                }
+
+                <!-- Appointment Overview -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="alert alert-light border">
+                            <div class="row text-center">
+                                <div class="col-md-3">
+                                    <i class="fas fa-calendar-day fa-2x text-primary mb-2"></i>
+                                    <h6 class="mb-1">Date</h6>
+                                    <p class="mb-0 fw-bold">@Model.AppointmentDate.ToString("MMM dd, yyyy")</p>
+                                </div>
+                                <div class="col-md-3">
+                                    <i class="fas fa-clock fa-2x text-info mb-2"></i>
+                                    <h6 class="mb-1">Time</h6>
+                                    <p class="mb-0 fw-bold">@Model.AppointmentDate.ToString("hh:mm tt")</p>
+                                </div>
+                                <div class="col-md-3">
+                                    <i class="fas fa-hourglass-half fa-2x text-warning mb-2"></i>
+                                    <h6 class="mb-1">Duration</h6>
+                                    <p class="mb-0 fw-bold">@Model.Duration minutes</p>
+                                </div>
+                                <div class="col-md-3">
+                                    <i class="fas fa-dollar-sign fa-2x text-success mb-2"></i>
+                                    <h6 class="mb-1">Fee</h6>
+                                    <p class="mb-0 fw-bold">$@Model.ConsultationFee</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Appointment Information -->
+                <div class="row">
+                    <div class="col-12">
+                        <h5 class="text-primary mb-3">
+                            <i class="fas fa-info-circle"></i> Appointment Information
+                        </h5>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <dl class="row">
+                            <dt class="col-sm-5">Patient:</dt>
+                            <dd class="col-sm-7">
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-sm me-2">
+                                        <div class="avatar-initial rounded-circle bg-primary text-white">
+                                            @Model.Patient.FirstName.Substring(0, 1)@Model.Patient.LastName.Substring(0, 1)
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold">@Model.Patient.FirstName @Model.Patient.LastName</div>
+                                        <small class="text-muted">@Model.Patient.Phone</small>
+                                    </div>
+                                </div>
+                            </dd>
+                            
+                            <dt class="col-sm-5">Doctor:</dt>
+                            <dd class="col-sm-7">
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-sm me-2">
+                                        <div class="avatar-initial rounded-circle bg-success text-white">
+                                            @Model.Doctor.FirstName.Substring(0, 1)@Model.Doctor.LastName.Substring(0, 1)
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold">Dr. @Model.Doctor.FirstName @Model.Doctor.LastName</div>
+                                        <small class="text-muted">@Model.Doctor.Specialization</small>
+                                    </div>
+                                </div>
+                            </dd>
+                            
+                            <dt class="col-sm-5">Department:</dt>
+                            <dd class="col-sm-7">
+                                <span class="badge bg-info">@Model.Doctor.Department.Name</span>
+                            </dd>
+                            
+                            <dt class="col-sm-5">Type:</dt>
+                            <dd class="col-sm-7">
+                                @if (Model.AppointmentType == AppointmentType.Consultation)
+                                {
+                                    <span class="badge bg-primary">Consultation</span>
+                                }
+                                else if (Model.AppointmentType == AppointmentType.FollowUp)
+                                {
+                                    <span class="badge bg-secondary">Follow-up</span>
+                                }
+                                else if (Model.AppointmentType == AppointmentType.Emergency)
+                                {
+                                    <span class="badge bg-danger">Emergency</span>
+                                }
+                                else if (Model.AppointmentType == AppointmentType.Routine)
+                                {
+                                    <span class="badge bg-success">Routine</span>
+                                }
+                            </dd>
+                        </dl>
+                    </div>
+                    <div class="col-md-6">
+                        <dl class="row">
+                            <dt class="col-sm-5">Status:</dt>
+                            <dd class="col-sm-7">
+                                @switch (Model.Status)
+                                {
+                                    case AppointmentStatus.Scheduled:
+                                        <span class="badge bg-warning text-dark">Scheduled</span>
+                                        break;
+                                    case AppointmentStatus.Confirmed:
+                                        <span class="badge bg-info">Confirmed</span>
+                                        break;
+                                    case AppointmentStatus.InProgress:
+                                        <span class="badge bg-primary">In Progress</span>
+                                        break;
+                                    case AppointmentStatus.Completed:
+                                        <span class="badge bg-success">Completed</span>
+                                        break;
+                                    case AppointmentStatus.Cancelled:
+                                        <span class="badge bg-danger">Cancelled</span>
+                                        break;
+                                    case AppointmentStatus.NoShow:
+                                        <span class="badge bg-dark">No Show</span>
+                                        break;
+                                }
+                            </dd>
+                            
+                            <dt class="col-sm-5">Reason:</dt>
+                            <dd class="col-sm-7">@Model.Reason</dd>
+                            
+                            <dt class="col-sm-5">Created:</dt>
+                            <dd class="col-sm-7">@Model.CreatedDate.ToString("MMM dd, yyyy")</dd>
+                            
+                            <dt class="col-sm-5">Last Updated:</dt>
+                            <dd class="col-sm-7">@(Model.UpdatedDate?.ToString("MMM dd, yyyy") ?? "Not updated")</dd>
+                        </dl>
+                    </div>
+                </div>
+
+                <!-- Additional Notes -->
+                @if (!string.IsNullOrEmpty(Model.Notes))
+                {
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <h5 class="text-primary mb-3">
+                                <i class="fas fa-sticky-note"></i> Additional Notes
+                            </h5>
+                            <div class="alert alert-light">
+                                @Model.Notes
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <!-- Impact Warning -->
+                <div class="alert alert-info mt-4" role="alert">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>Impact of Deletion:</strong>
+                    <ul class="mb-0 mt-2">
+                        <li>The appointment slot will become available for other patients</li>
+                        <li>Any notifications or reminders related to this appointment will be cancelled</li>
+                        <li>This action will be logged in the system for audit purposes</li>
+                        @if (Model.Status == AppointmentStatus.Confirmed || Model.Status == AppointmentStatus.Scheduled)
+                        {
+                            <li class="text-warning"><strong>Warning:</strong> The patient and doctor should be notified about this cancellation</li>
+                        }
+                    </ul>
+                </div>
+
+                <!-- Special warnings based on status -->
+                @if (Model.Status == AppointmentStatus.InProgress)
+                {
+                    <div class="alert alert-danger" role="alert">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>Critical Warning:</strong> This appointment is currently in progress. Deleting it may cause data inconsistencies.
+                        Consider marking it as completed or cancelled instead.
+                    </div>
+                }
+                else if (Model.Status == AppointmentStatus.Completed)
+                {
+                    <div class="alert alert-warning" role="alert">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>Warning:</strong> This appointment has been completed. Deleting it will remove all associated records and history.
+                    </div>
+                }
+
+                <!-- Action Buttons -->
+                <form asp-action="Delete" class="d-inline">
+                    <input type="hidden" asp-for="Id" />
+                    <button type="submit" class="btn btn-danger" 
+                            onclick="return confirm('Are you absolutely sure you want to delete this appointment? This action cannot be undone and may affect patient care records.')">
+                        <i class="fas fa-trash"></i> Delete Appointment
+                    </button>
+                </form>
+                
+                <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-info">
+                    <i class="fas fa-eye"></i> View Details
+                </a>
+                
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to List
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card-header.bg-danger {
+        background-color: #dc3545 !important;
+    }
+    
+    .card.border-danger {
+        border-color: #dc3545 !important;
+    }
+    
+    .btn-danger:hover {
+        background-color: #c82333;
+        border-color: #bd2130;
+    }
+    
+    .alert-warning {
+        border-left: 4px solid #ffc107;
+    }
+    
+    .alert-info {
+        border-left: 4px solid #17a2b8;
+    }
+    
+    .alert-light {
+        background-color: #f8f9fa;
+        border-color: #dee2e6;
+    }
+    
+    .avatar-sm {
+        width: 40px;
+        height: 40px;
+    }
+    
+    .avatar-initial {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: 600;
+    }
+    
+    dl.row dt {
+        font-weight: 600;
+        color: #495057;
+    }
+    
+    dl.row dd {
+        color: #6c757d;
+    }
+    
+    .text-primary {
+        color: #0d6efd !important;
+    }
+</style>
+
+@section Scripts {
+    <script src="https://kit.fontawesome.com/your-fontawesome-kit.js" crossorigin="anonymous"></script>
+}

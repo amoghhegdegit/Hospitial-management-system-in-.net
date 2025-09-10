@@ -1,0 +1,275 @@
+@model HospitalManagement.Models.Patient
+
+@{
+    ViewData["Title"] = "Patient Details";
+}
+
+<div class="row">
+    <div class="col-md-10 offset-md-1">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas fa-user"></i> @ViewData["Title"]
+                </h4>
+            </div>
+            <div class="card-body">
+                <!-- Patient Profile Section -->
+                <div class="row mb-4">
+                    <div class="col-md-3 text-center">
+                        <div class="patient-avatar mb-3">
+                            <i class="fas fa-user fa-5x text-info"></i>
+                        </div>
+                        <h5 class="text-primary">@Model.FirstName @Model.LastName</h5>
+                        <p class="text-muted">Patient ID: @Model.Id</p>
+                        @if (Model.IsActive)
+                        {
+                            <span class="badge bg-success">Active</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">Inactive</span>
+                        }
+                    </div>
+                    <div class="col-md-9">
+                        <!-- Personal Information -->
+                        <div class="row">
+                            <div class="col-12">
+                                <h5 class="text-primary mb-3"><i class="fas fa-user"></i> Personal Information</h5>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <dl class="row">
+                                    <dt class="col-sm-5">Email:</dt>
+                                    <dd class="col-sm-7">@Model.Email</dd>
+                                    <dt class="col-sm-5">Phone:</dt>
+                                    <dd class="col-sm-7">@Model.Phone</dd>
+                                    <dt class="col-sm-5">Gender:</dt>
+                                    <dd class="col-sm-7">@Model.Gender</dd>
+                                    <dt class="col-sm-5">Blood Type:</dt>
+                                    <dd class="col-sm-7">@Model.BloodType</dd>
+                                </dl>
+                            </div>
+                            <div class="col-md-6">
+                                <dl class="row">
+                                    <dt class="col-sm-5">Date of Birth:</dt>
+                                    <dd class="col-sm-7">@Model.DateOfBirth.ToString("MMM dd, yyyy")</dd>
+                                    <dt class="col-sm-5">Age:</dt>
+                                    <dd class="col-sm-7">@((DateTime.Now - Model.DateOfBirth).Days / 365) years</dd>
+                                    <dt class="col-sm-5">Registered:</dt>
+                                    <dd class="col-sm-7">@Model.CreatedDate.ToString("MMM dd, yyyy")</dd>
+                                </dl>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12">
+                                <dl class="row">
+                                    <dt class="col-sm-2">Address:</dt>
+                                    <dd class="col-sm-10">@Model.Address</dd>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Emergency Contact Information -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h5 class="text-primary mb-3"><i class="fas fa-phone"></i> Emergency Contact</h5>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <dl class="row">
+                            <dt class="col-sm-4">Name:</dt>
+                            <dd class="col-sm-8">@(Model.EmergencyContactName ?? "Not provided")</dd>
+                            <dt class="col-sm-4">Phone:</dt>
+                            <dd class="col-sm-8">@(Model.EmergencyContactPhone ?? "Not provided")</dd>
+                        </dl>
+                    </div>
+                    <div class="col-md-6">
+                        <dl class="row">
+                            <dt class="col-sm-4">Relationship:</dt>
+                            <dd class="col-sm-8">@(Model.EmergencyContactRelation ?? "Not specified")</dd>
+                        </dl>
+                    </div>
+                </div>
+
+                <!-- Medical Information -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h5 class="text-primary mb-3"><i class="fas fa-heartbeat"></i> Medical Information</h5>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <h6 class="text-secondary">Allergies</h6>
+                            <p class="border p-2 bg-light">@(Model.Allergies ?? "None reported")</p>
+                        </div>
+                        <div class="mb-3">
+                            <h6 class="text-secondary">Current Medications</h6>
+                            <p class="border p-2 bg-light">@(Model.CurrentMedications ?? "None reported")</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <h6 class="text-secondary">Medical History</h6>
+                            <p class="border p-2 bg-light">@(Model.MedicalHistory ?? "No significant history")</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Insurance Information -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h5 class="text-primary mb-3"><i class="fas fa-shield-alt"></i> Insurance Information</h5>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <dl class="row">
+                            <dt class="col-sm-5">Provider:</dt>
+                            <dd class="col-sm-7">@(Model.InsuranceProvider ?? "Not provided")</dd>
+                        </dl>
+                    </div>
+                    <div class="col-md-6">
+                        <dl class="row">
+                            <dt class="col-sm-5">Policy Number:</dt>
+                            <dd class="col-sm-7">@(Model.InsurancePolicyNumber ?? "Not provided")</dd>
+                        </dl>
+                    </div>
+                </div>
+
+                <!-- Additional Notes -->
+                @if (!string.IsNullOrEmpty(Model.Notes))
+                {
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h5 class="text-primary mb-3"><i class="fas fa-sticky-note"></i> Additional Notes</h5>
+                            <p class="border p-3 bg-light">@Model.Notes</p>
+                        </div>
+                    </div>
+                }
+
+                <!-- Appointments History -->
+                @if (Model.Appointments != null && Model.Appointments.Any())
+                {
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h5 class="text-primary mb-3"><i class="fas fa-calendar-check"></i> Appointment History</h5>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Doctor</th>
+                                    <th>Department</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var appointment in Model.Appointments.OrderByDescending(a => a.AppointmentDate).Take(10))
+                                {
+                                    <tr>
+                                        <td>@appointment.AppointmentDate.ToString("MMM dd, yyyy")</td>
+                                        <td>@appointment.AppointmentTime.ToString(@"hh\:mm")</td>
+                                        <td>Dr. @appointment.Doctor?.FirstName @appointment.Doctor?.LastName</td>
+                                        <td>@appointment.Doctor?.Department?.Name</td>
+                                        <td>
+                                            @switch (appointment.Status)
+                                            {
+                                                case AppointmentStatus.Scheduled:
+                                                    <span class="badge bg-primary">Scheduled</span>
+                                                    break;
+                                                case AppointmentStatus.Completed:
+                                                    <span class="badge bg-success">Completed</span>
+                                                    break;
+                                                case AppointmentStatus.Cancelled:
+                                                    <span class="badge bg-danger">Cancelled</span>
+                                                    break;
+                                                case AppointmentStatus.InProgress:
+                                                    <span class="badge bg-warning">In Progress</span>
+                                                    break;
+                                            }
+                                        </td>
+                                        <td>
+                                            <a asp-controller="Appointment" asp-action="Details" asp-route-id="@appointment.Id" class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    @if (Model.Appointments.Count() > 10)
+                    {
+                        <p class="text-muted">Showing 10 of @Model.Appointments.Count() appointments. <a asp-controller="Appointment" asp-action="Index" asp-route-patientId="@Model.Id">View all appointments</a></p>
+                    }
+                }
+                else
+                {
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h5 class="text-primary mb-3"><i class="fas fa-calendar-check"></i> Appointments</h5>
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle"></i>
+                                No appointments found for this patient.
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <!-- Action Buttons -->
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">
+                            <i class="fas fa-edit"></i> Edit Patient
+                        </a>
+                        <a asp-controller="Appointment" asp-action="Create" asp-route-patientId="@Model.Id" class="btn btn-success">
+                            <i class="fas fa-calendar-plus"></i> Schedule Appointment
+                        </a>
+                        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">
+                            <i class="fas fa-trash"></i> Delete Patient
+                        </a>
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to List
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .patient-avatar {
+        padding: 20px;
+        background-color: #e3f2fd;
+        border-radius: 50%;
+        display: inline-block;
+    }
+    
+    .card {
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        border: 1px solid rgba(0, 0, 0, 0.125);
+    }
+    
+    .card-header {
+        background-color: #f8f9fa;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.125);
+    }
+    
+    .bg-light {
+        background-color: #f8f9fa !important;
+    }
+</style>
+
+@section Scripts {
+    <script src="https://kit.fontawesome.com/your-fontawesome-kit.js" crossorigin="anonymous"></script>
+}

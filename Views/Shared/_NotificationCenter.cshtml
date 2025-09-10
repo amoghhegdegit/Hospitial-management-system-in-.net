@@ -1,0 +1,505 @@
+<!-- Notification Center -->
+<li class="nav-item dropdown">
+    <a class="nav-link position-relative" href="#" id="notificationDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="fas fa-bell"></i>
+        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notificationBadge" style="display: none;">
+            0
+        </span>
+    </a>
+    <div class="dropdown-menu dropdown-menu-end notification-dropdown" aria-labelledby="notificationDropdown">
+        <div class="dropdown-header d-flex justify-content-between align-items-center">
+            <h6 class="mb-0">Notifications</h6>
+            <button class="btn btn-sm btn-outline-primary" onclick="showAllNotifications()">View All</button>
+        </div>
+        <div class="dropdown-divider"></div>
+        <div id="notificationList">
+            <div class="text-center p-3 text-muted">
+                <i class="fas fa-bell-slash fa-2x mb-2"></i>
+                <p class="mb-0">No new notifications</p>
+            </div>
+        </div>
+        <div class="dropdown-divider"></div>
+        <div class="dropdown-footer text-center">
+            <button class="btn btn-sm btn-link" onclick="markAllAsRead()">Mark all as read</button>
+        </div>
+    </div>
+</li>
+
+<!-- Notification Modal -->
+<div class="modal fade" id="notificationModal" tabindex="-1" aria-labelledby="notificationModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="notificationModalLabel">All Notifications</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <div class="btn-group" role="group" aria-label="Notification filter">
+                            <input type="radio" class="btn-check" name="notificationFilter" id="filterAll" value="all" checked>
+                            <label class="btn btn-outline-primary" for="filterAll">All</label>
+                            
+                            <input type="radio" class="btn-check" name="notificationFilter" id="filterUnread" value="unread">
+                            <label class="btn btn-outline-primary" for="filterUnread">Unread</label>
+                            
+                            <input type="radio" class="btn-check" name="notificationFilter" id="filterRead" value="read">
+                            <label class="btn btn-outline-primary" for="filterRead">Read</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <select class="form-select" id="notificationTypeFilter">
+                            <option value="all">All Types</option>
+                            <option value="appointment">Appointments</option>
+                            <option value="system">System</option>
+                            <option value="reminder">Reminders</option>
+                            <option value="alert">Alerts</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="modalNotificationList">
+                    <!-- Notifications will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container position-fixed top-0 end-0 p-3" id="toastContainer">
+    <!-- Toast notifications will be added here dynamically -->
+</div>
+
+<style>
+.notification-dropdown {
+    width: 350px;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.notification-item {
+    padding: 12px 16px;
+    border-bottom: 1px solid #eee;
+    transition: background-color 0.2s;
+}
+
+.notification-item:hover {
+    background-color: #f8f9fa;
+}
+
+.notification-item.unread {
+    background-color: #e3f2fd;
+    border-left: 3px solid #2196f3;
+}
+
+.notification-item.read {
+    opacity: 0.8;
+}
+
+.notification-title {
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 4px;
+}
+
+.notification-message {
+    font-size: 0.8rem;
+    color: #666;
+    margin-bottom: 4px;
+}
+
+.notification-time {
+    font-size: 0.75rem;
+    color: #999;
+}
+
+.notification-priority-high {
+    border-left-color: #f44336 !important;
+}
+
+.notification-priority-medium {
+    border-left-color: #ff9800 !important;
+}
+
+.notification-priority-low {
+    border-left-color: #4caf50 !important;
+}
+
+.notification-type-appointment {
+    background-color: #e8f5e8;
+}
+
+.notification-type-system {
+    background-color: #fff3e0;
+}
+
+.notification-type-reminder {
+    background-color: #e3f2fd;
+}
+
+.notification-type-alert {
+    background-color: #ffebee;
+}
+
+.toast-notification {
+    min-width: 300px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.toast-notification .toast-header {
+    font-weight: 600;
+}
+
+.toast-notification.toast-success .toast-header {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.toast-notification.toast-warning .toast-header {
+    background-color: #fff3cd;
+    color: #856404;
+}
+
+.toast-notification.toast-error .toast-header {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+
+.toast-notification.toast-info .toast-header {
+    background-color: #d1ecf1;
+    color: #0c5460;
+}
+
+@@media (max-width: 768px) {
+    .notification-dropdown {
+        width: 300px;
+    }
+    
+    .toast-container {
+        left: 50%;
+        transform: translateX(-50%);
+        right: auto;
+    }
+    
+    .toast-notification {
+        min-width: 280px;
+    }
+}
+</style>
+
+<script>
+class NotificationSystem {
+    constructor() {
+        this.notifications = [];
+        this.unreadCount = 0;
+        this.init();
+    }
+
+    init() {
+        this.loadNotifications();
+        this.setupEventListeners();
+        this.startPeriodicCheck();
+        
+        // Simulate some initial notifications
+        this.addSampleNotifications();
+    }
+
+    setupEventListeners() {
+        // Filter change handlers
+        document.querySelectorAll('input[name="notificationFilter"]').forEach(radio => {
+            radio.addEventListener('change', () => this.filterNotifications());
+        });
+        
+        document.getElementById('notificationTypeFilter').addEventListener('change', () => {
+            this.filterNotifications();
+        });
+    }
+
+    addSampleNotifications() {
+        const sampleNotifications = [
+            {
+                id: 1,
+                type: 'appointment',
+                title: 'Upcoming Appointment',
+                message: 'You have an appointment with Dr. Smith in 30 minutes',
+                time: new Date(Date.now() - 5 * 60000), // 5 minutes ago
+                read: false,
+                priority: 'high'
+            },
+            {
+                id: 2,
+                type: 'system',
+                title: 'System Maintenance',
+                message: 'Scheduled maintenance will occur tonight at 2 AM',
+                time: new Date(Date.now() - 30 * 60000), // 30 minutes ago
+                read: false,
+                priority: 'medium'
+            },
+            {
+                id: 3,
+                type: 'reminder',
+                title: 'Lab Results Ready',
+                message: 'Lab results for Patient John Doe are now available',
+                time: new Date(Date.now() - 2 * 60 * 60000), // 2 hours ago
+                read: true,
+                priority: 'low'
+            }
+        ];
+
+        sampleNotifications.forEach(notification => {
+            this.addNotification(notification);
+        });
+    }
+
+    addNotification(notification) {
+        this.notifications.unshift(notification);
+        if (!notification.read) {
+            this.unreadCount++;
+        }
+        this.updateUI();
+    }
+
+    markAsRead(notificationId) {
+        const notification = this.notifications.find(n => n.id === notificationId);
+        if (notification && !notification.read) {
+            notification.read = true;
+            this.unreadCount--;
+            this.updateUI();
+        }
+    }
+
+    markAllAsRead() {
+        this.notifications.forEach(notification => {
+            notification.read = true;
+        });
+        this.unreadCount = 0;
+        this.updateUI();
+    }
+
+    deleteNotification(notificationId) {
+        const index = this.notifications.findIndex(n => n.id === notificationId);
+        if (index !== -1) {
+            const notification = this.notifications[index];
+            if (!notification.read) {
+                this.unreadCount--;
+            }
+            this.notifications.splice(index, 1);
+            this.updateUI();
+        }
+    }
+
+    updateUI() {
+        this.updateBadge();
+        this.updateDropdownList();
+        this.updateModalList();
+    }
+
+    updateBadge() {
+        const badge = document.getElementById('notificationBadge');
+        if (this.unreadCount > 0) {
+            badge.textContent = this.unreadCount;
+            badge.style.display = 'block';
+        } else {
+            badge.style.display = 'none';
+        }
+    }
+
+    updateDropdownList() {
+        const container = document.getElementById('notificationList');
+        
+        if (this.notifications.length === 0) {
+            container.innerHTML = `
+                <div class="text-center p-3 text-muted">
+                    <i class="fas fa-bell-slash fa-2x mb-2"></i>
+                    <p class="mb-0">No notifications</p>
+                </div>
+            `;
+            return;
+        }
+
+        const recentNotifications = this.notifications.slice(0, 5);
+        container.innerHTML = recentNotifications.map(notification => 
+            this.createNotificationHTML(notification, false)
+        ).join('');
+    }
+
+    updateModalList() {
+        this.filterNotifications();
+    }
+
+    filterNotifications() {
+        const filterValue = document.querySelector('input[name="notificationFilter"]:checked')?.value || 'all';
+        const typeFilter = document.getElementById('notificationTypeFilter')?.value || 'all';
+        
+        let filteredNotifications = this.notifications;
+        
+        // Filter by read status
+        if (filterValue === 'unread') {
+            filteredNotifications = filteredNotifications.filter(n => !n.read);
+        } else if (filterValue === 'read') {
+            filteredNotifications = filteredNotifications.filter(n => n.read);
+        }
+        
+        // Filter by type
+        if (typeFilter !== 'all') {
+            filteredNotifications = filteredNotifications.filter(n => n.type === typeFilter);
+        }
+        
+        const container = document.getElementById('modalNotificationList');
+        if (filteredNotifications.length === 0) {
+            container.innerHTML = `
+                <div class="text-center p-4 text-muted">
+                    <i class="fas fa-bell-slash fa-3x mb-3"></i>
+                    <p class="mb-0">No notifications match your filters</p>
+                </div>
+            `;
+        } else {
+            container.innerHTML = filteredNotifications.map(notification => 
+                this.createNotificationHTML(notification, true)
+            ).join('');
+        }
+    }
+
+    createNotificationHTML(notification, includeActions = false) {
+        const timeAgo = this.getTimeAgo(notification.time);
+        const readClass = notification.read ? 'read' : 'unread';
+        const priorityClass = `notification-priority-${notification.priority}`;
+        const typeClass = `notification-type-${notification.type}`;
+        
+        const actions = includeActions ? `
+            <div class="notification-actions mt-2">
+                ${!notification.read ? `<button class="btn btn-sm btn-outline-primary me-2" onclick="window.notificationSystem.markAsRead(${notification.id})">Mark as Read</button>` : ''}
+                <button class="btn btn-sm btn-outline-danger" onclick="window.notificationSystem.deleteNotification(${notification.id})">Delete</button>
+            </div>
+        ` : '';
+        
+        return `
+            <div class="notification-item ${readClass} ${priorityClass} ${typeClass}" onclick="${!notification.read ? `window.notificationSystem.markAsRead(${notification.id})` : ''}">
+                <div class="notification-title">${notification.title}</div>
+                <div class="notification-message">${notification.message}</div>
+                <div class="notification-time">${timeAgo}</div>
+                ${actions}
+            </div>
+        `;
+    }
+
+    getTimeAgo(date) {
+        const now = new Date();
+        const diffInSeconds = Math.floor((now - date) / 1000);
+        
+        if (diffInSeconds < 60) {
+            return 'Just now';
+        } else if (diffInSeconds < 3600) {
+            const minutes = Math.floor(diffInSeconds / 60);
+            return `${minutes} minute${minutes > 1 ? 's' : ''} ago`;
+        } else if (diffInSeconds < 86400) {
+            const hours = Math.floor(diffInSeconds / 3600);
+            return `${hours} hour${hours > 1 ? 's' : ''} ago`;
+        } else {
+            const days = Math.floor(diffInSeconds / 86400);
+            return `${days} day${days > 1 ? 's' : ''} ago`;
+        }
+    }
+
+    showToast(title, message, type = 'info', duration = 5000) {
+        const toastId = 'toast-' + Date.now();
+        const toastHTML = `
+            <div class="toast toast-notification toast-${type}" id="${toastId}" role="alert" aria-live="assertive" aria-atomic="true">
+                <div class="toast-header">
+                    <i class="fas fa-${this.getToastIcon(type)} me-2"></i>
+                    <strong class="me-auto">${title}</strong>
+                    <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+                <div class="toast-body">
+                    ${message}
+                </div>
+            </div>
+        `;
+        
+        const container = document.getElementById('toastContainer');
+        container.insertAdjacentHTML('beforeend', toastHTML);
+        
+        const toastElement = document.getElementById(toastId);
+        const toast = new bootstrap.Toast(toastElement, { delay: duration });
+        toast.show();
+        
+        // Remove toast element after it's hidden
+        toastElement.addEventListener('hidden.bs.toast', () => {
+            toastElement.remove();
+        });
+    }
+
+    getToastIcon(type) {
+        const icons = {
+            success: 'check-circle',
+            warning: 'exclamation-triangle',
+            error: 'times-circle',
+            info: 'info-circle'
+        };
+        return icons[type] || 'info-circle';
+    }
+
+    loadNotifications() {
+        // In a real application, this would load from an API
+        // For now, we'll use the sample data
+    }
+
+    startPeriodicCheck() {
+        // Check for new notifications every 30 seconds
+        setInterval(() => {
+            this.checkForNewNotifications();
+        }, 30000);
+    }
+
+    checkForNewNotifications() {
+        // In a real application, this would check the server for new notifications
+        // For demo purposes, we'll occasionally add a random notification
+        if (Math.random() < 0.1) { // 10% chance every 30 seconds
+            const randomNotifications = [
+                {
+                    id: Date.now(),
+                    type: 'appointment',
+                    title: 'New Appointment Scheduled',
+                    message: 'A new appointment has been scheduled for tomorrow',
+                    time: new Date(),
+                    read: false,
+                    priority: 'medium'
+                },
+                {
+                    id: Date.now() + 1,
+                    type: 'system',
+                    title: 'System Update',
+                    message: 'System has been updated with new features',
+                    time: new Date(),
+                    read: false,
+                    priority: 'low'
+                }
+            ];
+            
+            const randomNotification = randomNotifications[Math.floor(Math.random() * randomNotifications.length)];
+            this.addNotification(randomNotification);
+            this.showToast(randomNotification.title, randomNotification.message, 'info');
+        }
+    }
+}
+
+// Global functions for button clicks
+function markAllAsRead() {
+    if (window.notificationSystem) {
+        window.notificationSystem.markAllAsRead();
+    }
+}
+
+function showAllNotifications() {
+    if (window.notificationSystem) {
+        window.notificationSystem.updateModalList();
+        const modal = new bootstrap.Modal(document.getElementById('notificationModal'));
+        modal.show();
+    }
+}
+
+// Initialize notification system when DOM is loaded
+document.addEventListener('DOMContentLoaded', function() {
+    window.notificationSystem = new NotificationSystem();
+});
+</script>

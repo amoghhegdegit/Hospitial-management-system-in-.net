@@ -1,0 +1,407 @@
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+}
+
+<div class="dashboard-container">
+    <!-- Welcome Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="welcome-header p-4 rounded-3 text-gradient">
+                <h1 class="display-5 fw-bold mb-2">
+                    <i class="fas fa-tachometer-alt me-3"></i>Dashboard
+                </h1>
+                <p class="lead mb-0">Welcome back! Here's what's happening at your hospital today.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-3 g-md-4 mb-5">
+        <div class="col-6 col-md-6 col-xl-3">
+            <div class="card stat-card hover-lift">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon bg-primary">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="ms-3">
+                            <h3 class="stat-number mb-0">1,247</h3>
+                            <p class="stat-label mb-0">Total Patients</p>
+                            <small class="text-success"><i class="fas fa-arrow-up"></i> +12% this month</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-6 col-md-6 col-xl-3">
+            <div class="card stat-card hover-lift">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon bg-success">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <div class="ms-3">
+                            <h3 class="stat-number mb-0">89</h3>
+                            <p class="stat-label mb-0">Today's Appointments</p>
+                            <small class="text-info"><i class="fas fa-clock"></i> 23 pending</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-6 col-md-6 col-xl-3">
+            <div class="card stat-card hover-lift">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon bg-warning">
+                            <i class="fas fa-user-md"></i>
+                        </div>
+                        <div class="ms-3">
+                            <h3 class="stat-number mb-0">24</h3>
+                            <p class="stat-label mb-0">Active Doctors</p>
+                            <small class="text-success"><i class="fas fa-check-circle"></i> All available</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-6 col-md-6 col-xl-3">
+            <div class="card stat-card hover-lift">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon bg-danger">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="ms-3">
+                            <h3 class="stat-number mb-0">7</h3>
+                            <p class="stat-label mb-0">Emergency Cases</p>
+                            <small class="text-danger"><i class="fas fa-arrow-up"></i> Requires attention</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts and Quick Actions -->
+    <div class="row g-3 g-md-4 mb-5">
+        <!-- Appointments Chart -->
+        <div class="col-12 col-lg-8 order-2 order-lg-1">
+            <div class="card hover-lift">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Appointments Overview</h5>
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button type="button" class="btn btn-outline-primary active">Week</button>
+                        <button type="button" class="btn btn-outline-primary">Month</button>
+                        <button type="button" class="btn btn-outline-primary">Year</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <canvas id="appointmentsChart" height="100"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="col-12 col-lg-4 order-1 order-lg-2 mb-4 mb-lg-0">
+            <div class="card hover-lift">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-3">
+                        <a href="/Patient/Create" class="btn btn-primary btn-lg">
+                            <i class="fas fa-user-plus me-2"></i>Add New Patient
+                        </a>
+                        <a href="/Appointment/Create" class="btn btn-success btn-lg">
+                            <i class="fas fa-calendar-plus me-2"></i>Schedule Appointment
+                        </a>
+                        <a href="/Doctor/Index" class="btn btn-info btn-lg">
+                            <i class="fas fa-stethoscope me-2"></i>View Doctors
+                        </a>
+                        <a href="#" class="btn btn-warning btn-lg" onclick="showEmergencyModal()">
+                            <i class="fas fa-ambulance me-2"></i>Emergency Alert
+                        </a>
+                        <hr class="my-3">
+                        <h6 class="text-muted mb-2"><i class="fas fa-broadcast-tower me-2"></i>Real-time Testing</h6>
+                        <button type="button" class="btn btn-outline-info btn-sm w-100 mb-2" onclick="testDashboardUpdate()">
+                            <i class="fas fa-sync-alt me-2"></i>Refresh Dashboard Stats
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm w-100" onclick="testNotification()">
+                            <i class="fas fa-bell me-2"></i>Send Test Notification
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activities and Notifications -->
+    <div class="row g-3 g-md-4">
+        <!-- Recent Appointments -->
+        <div class="col-12 col-lg-6">
+            <div class="card hover-lift">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-clock me-2"></i>Recent Appointments</h5>
+                    <a href="/Appointment/Index" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">John Doe</h6>
+                                <p class="mb-1 text-muted">Dr. Smith - Cardiology</p>
+                                <small class="text-muted">Today, 2:30 PM</small>
+                            </div>
+                            <span class="badge bg-success rounded-pill">Confirmed</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">Jane Wilson</h6>
+                                <p class="mb-1 text-muted">Dr. Johnson - Neurology</p>
+                                <small class="text-muted">Today, 3:00 PM</small>
+                            </div>
+                            <span class="badge bg-warning rounded-pill">Pending</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">Mike Brown</h6>
+                                <p class="mb-1 text-muted">Dr. Davis - Orthopedics</p>
+                                <small class="text-muted">Today, 4:15 PM</small>
+                            </div>
+                            <span class="badge bg-info rounded-pill">In Progress</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Department Status -->
+        <div class="col-12 col-lg-6">
+            <div class="card hover-lift">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-building me-2"></i>Department Status</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="departmentChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Emergency Modal -->
+<div class="modal fade" id="emergencyModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title"><i class="fas fa-exclamation-triangle me-2"></i>Emergency Alert</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger">
+                    <strong>Emergency Protocol Activated!</strong>
+                    <p class="mb-0">All available medical staff will be notified immediately.</p>
+                </div>
+                <form>
+                    <div class="mb-3">
+                        <label class="form-label">Emergency Type</label>
+                        <select class="form-select">
+                            <option>Cardiac Emergency</option>
+                            <option>Trauma</option>
+                            <option>Respiratory Emergency</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Location</label>
+                        <input type="text" class="form-control" placeholder="Room/Department">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" rows="3" placeholder="Brief description of the emergency"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger">Send Alert</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.dashboard-container {
+    padding: 2rem 0;
+}
+
+.stat-card {
+    border: none;
+    background: var(--bg-primary);
+}
+
+.list-group-item {
+    border-color: var(--border-color);
+    background-color: var(--bg-primary);
+}
+
+.badge {
+    font-size: 0.75rem;
+}
+
+/* Mobile specific dashboard styles */
+@media (max-width: 576px) {
+    .dashboard-container {
+        padding: 1rem 0;
+    }
+    
+    .stat-number {
+        font-size: 1.5rem;
+    }
+    
+    .stat-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 1rem;
+    }
+    
+    .welcome-header h1 {
+        font-size: 1.75rem;
+    }
+    
+    .welcome-header p {
+        font-size: 0.9rem;
+    }
+}
+</style>
+
+<script>
+// Initialize Charts
+document.addEventListener('DOMContentLoaded', function() {
+    // Appointments Chart
+    const appointmentsCtx = document.getElementById('appointmentsChart').getContext('2d');
+    new Chart(appointmentsCtx, {
+        type: 'line',
+        data: {
+            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            datasets: [{
+                label: 'Appointments',
+                data: [65, 78, 90, 81, 95, 72, 58],
+                borderColor: 'rgb(37, 99, 235)',
+                backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(0,0,0,0.1)'
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+    
+    // Department Chart
+    const departmentCtx = document.getElementById('departmentChart').getContext('2d');
+    new Chart(departmentCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Cardiology', 'Neurology', 'Orthopedics', 'Emergency', 'Pediatrics'],
+            datasets: [{
+                data: [30, 25, 20, 15, 10],
+                backgroundColor: [
+                    'rgb(37, 99, 235)',
+                    'rgb(16, 185, 129)',
+                    'rgb(245, 158, 11)',
+                    'rgb(239, 68, 68)',
+                    'rgb(6, 182, 212)'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+});
+
+function showEmergencyModal() {
+    const modal = new bootstrap.Modal(document.getElementById('emergencyModal'));
+    modal.show();
+}
+
+// Real-time testing functions
+function testDashboardUpdate() {
+    fetch('/Home/RefreshDashboardStats', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Show success toast
+            if (window.hospitalSignalR) {
+                window.hospitalSignalR.showToast('Dashboard stats refreshed!', 'success');
+            }
+        } else {
+            console.error('Error:', data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+    });
+}
+
+function testNotification() {
+    fetch('/Home/SendTestNotification', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            console.log('Test notification sent successfully');
+        } else {
+            console.error('Error:', data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+    });
+}
+</script>

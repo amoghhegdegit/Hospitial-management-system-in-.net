@@ -1,0 +1,544 @@
+@{
+    ViewData["Title"] = "Analytics & Reports";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-chart-line me-2"></i>Analytics & Reports</h2>
+    <div class="btn-group" role="group">
+        <button type="button" class="btn btn-outline-primary" onclick="refreshCharts()">
+            <i class="fas fa-sync-alt me-1"></i>Refresh
+        </button>
+        <button type="button" class="btn btn-outline-success" onclick="exportReport()">
+            <i class="fas fa-download me-1"></i>Export
+        </button>
+    </div>
+</div>
+
+<!-- Time Period Filter -->
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">Time Period</label>
+                <select class="form-select" id="timePeriod" onchange="updateCharts()">
+                    <option value="7">Last 7 Days</option>
+                    <option value="30" selected>Last 30 Days</option>
+                    <option value="90">Last 3 Months</option>
+                    <option value="365">Last Year</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Department</label>
+                <select class="form-select" id="departmentFilter" onchange="updateCharts()">
+                    <option value="">All Departments</option>
+                    <option value="cardiology">Cardiology</option>
+                    <option value="neurology">Neurology</option>
+                    <option value="orthopedics">Orthopedics</option>
+                    <option value="pediatrics">Pediatrics</option>
+                    <option value="emergency">Emergency</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Chart Type</label>
+                <select class="form-select" id="chartType" onchange="updateChartTypes()">
+                    <option value="line">Line Chart</option>
+                    <option value="bar">Bar Chart</option>
+                    <option value="doughnut">Doughnut Chart</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button class="btn btn-primary w-100" onclick="generateCustomReport()">
+                    <i class="fas fa-magic me-1"></i>Custom Report
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Key Metrics Row -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Total Patients</h6>
+                        <h3 class="mb-0" id="totalPatients">1,247</h3>
+                        <small class="opacity-75">+12% from last month</small>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-users fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Appointments Today</h6>
+                        <h3 class="mb-0" id="todayAppointments">47</h3>
+                        <small class="opacity-75">8 completed, 39 pending</small>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-calendar-check fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Revenue This Month</h6>
+                        <h3 class="mb-0" id="monthlyRevenue">$24,580</h3>
+                        <small class="opacity-75">+8% from last month</small>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-dollar-sign fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Bed Occupancy</h6>
+                        <h3 class="mb-0" id="bedOccupancy">78%</h3>
+                        <small class="opacity-75">156 of 200 beds</small>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-bed fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row 1 -->
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Appointment Trends</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="appointmentTrendsChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Appointment Status</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="appointmentStatusChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row 2 -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Department Performance</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="departmentChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-area me-2"></i>Patient Demographics</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="demographicsChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row 3 -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-donut me-2"></i>Revenue Sources</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Monthly Patient Registration</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="patientRegistrationChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity Table -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-clock me-2"></i>Recent Activity</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Activity</th>
+                        <th>User</th>
+                        <th>Department</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="recentActivityTable">
+                    <tr>
+                        <td>10:30 AM</td>
+                        <td>New patient registration</td>
+                        <td>Dr. Sarah Johnson</td>
+                        <td>Cardiology</td>
+                        <td><span class="badge bg-success">Completed</span></td>
+                    </tr>
+                    <tr>
+                        <td>10:15 AM</td>
+                        <td>Appointment scheduled</td>
+                        <td>Nurse Mary Wilson</td>
+                        <td>Pediatrics</td>
+                        <td><span class="badge bg-info">Scheduled</span></td>
+                    </tr>
+                    <tr>
+                        <td>09:45 AM</td>
+                        <td>Medical record updated</td>
+                        <td>Dr. Michael Brown</td>
+                        <td>Neurology</td>
+                        <td><span class="badge bg-warning">In Progress</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Chart instances
+        let appointmentTrendsChart, appointmentStatusChart, departmentChart, 
+            demographicsChart, revenueChart, patientRegistrationChart;
+
+        // Initialize all charts when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeCharts();
+            startRealTimeUpdates();
+        });
+
+        function initializeCharts() {
+            // Appointment Trends Chart
+            const appointmentTrendsCtx = document.getElementById('appointmentTrendsChart').getContext('2d');
+            appointmentTrendsChart = new Chart(appointmentTrendsCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Appointments',
+                        data: [45, 52, 38, 67, 73, 28, 15],
+                        borderColor: 'rgb(75, 192, 192)',
+                        backgroundColor: 'rgba(75, 192, 192, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: 'Completed',
+                        data: [42, 48, 35, 63, 69, 25, 12],
+                        borderColor: 'rgb(54, 162, 235)',
+                        backgroundColor: 'rgba(54, 162, 235, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            // Appointment Status Chart
+            const appointmentStatusCtx = document.getElementById('appointmentStatusChart').getContext('2d');
+            appointmentStatusChart = new Chart(appointmentStatusCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Completed', 'Scheduled', 'Cancelled', 'No Show'],
+                    datasets: [{
+                        data: [65, 25, 7, 3],
+                        backgroundColor: [
+                            'rgba(75, 192, 192, 0.8)',
+                            'rgba(255, 206, 86, 0.8)',
+                            'rgba(255, 99, 132, 0.8)',
+                            'rgba(201, 203, 207, 0.8)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+
+            // Department Performance Chart
+            const departmentCtx = document.getElementById('departmentChart').getContext('2d');
+            departmentChart = new Chart(departmentCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Cardiology', 'Neurology', 'Orthopedics', 'Pediatrics', 'Emergency'],
+                    datasets: [{
+                        label: 'Patients Treated',
+                        data: [120, 95, 87, 156, 203],
+                        backgroundColor: [
+                            'rgba(255, 99, 132, 0.8)',
+                            'rgba(54, 162, 235, 0.8)',
+                            'rgba(255, 206, 86, 0.8)',
+                            'rgba(75, 192, 192, 0.8)',
+                            'rgba(153, 102, 255, 0.8)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            // Demographics Chart
+            const demographicsCtx = document.getElementById('demographicsChart').getContext('2d');
+            demographicsChart = new Chart(demographicsCtx, {
+                type: 'radar',
+                data: {
+                    labels: ['0-18', '19-30', '31-45', '46-60', '61-75', '75+'],
+                    datasets: [{
+                        label: 'Male',
+                        data: [15, 25, 35, 28, 20, 12],
+                        borderColor: 'rgb(54, 162, 235)',
+                        backgroundColor: 'rgba(54, 162, 235, 0.2)'
+                    }, {
+                        label: 'Female',
+                        data: [18, 30, 32, 25, 22, 15],
+                        borderColor: 'rgb(255, 99, 132)',
+                        backgroundColor: 'rgba(255, 99, 132, 0.2)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top'
+                        }
+                    }
+                }
+            });
+
+            // Revenue Chart
+            const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+            revenueChart = new Chart(revenueCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Consultations', 'Surgeries', 'Emergency', 'Lab Tests', 'Pharmacy'],
+                    datasets: [{
+                        data: [35, 25, 15, 15, 10],
+                        backgroundColor: [
+                            'rgba(75, 192, 192, 0.8)',
+                            'rgba(255, 206, 86, 0.8)',
+                            'rgba(255, 99, 132, 0.8)',
+                            'rgba(54, 162, 235, 0.8)',
+                            'rgba(153, 102, 255, 0.8)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+
+            // Patient Registration Chart
+            const patientRegistrationCtx = document.getElementById('patientRegistrationChart').getContext('2d');
+            patientRegistrationChart = new Chart(patientRegistrationCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [{
+                        label: 'New Patients',
+                        data: [85, 92, 78, 105, 118, 125, 142, 138, 156, 162, 148, 175],
+                        borderColor: 'rgb(75, 192, 192)',
+                        backgroundColor: 'rgba(75, 192, 192, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateCharts() {
+            // Simulate data update based on filters
+            const timePeriod = document.getElementById('timePeriod').value;
+            const department = document.getElementById('departmentFilter').value;
+            
+            // Update charts with new data (in real app, this would fetch from API)
+            console.log(`Updating charts for ${timePeriod} days, department: ${department}`);
+            
+            // Animate chart updates
+            appointmentTrendsChart.update('active');
+            appointmentStatusChart.update('active');
+            departmentChart.update('active');
+        }
+
+        function updateChartTypes() {
+            const chartType = document.getElementById('chartType').value;
+            
+            // Update chart types (simplified example)
+            if (chartType === 'bar') {
+                appointmentTrendsChart.config.type = 'bar';
+                appointmentTrendsChart.update();
+            }
+        }
+
+        function refreshCharts() {
+            // Show loading animation
+            document.querySelectorAll('canvas').forEach(canvas => {
+                canvas.style.opacity = '0.5';
+            });
+            
+            // Simulate API call
+            setTimeout(() => {
+                updateCharts();
+                document.querySelectorAll('canvas').forEach(canvas => {
+                    canvas.style.opacity = '1';
+                });
+            }, 1000);
+        }
+
+        function exportReport() {
+            // Simulate report export
+            alert('Report export functionality would be implemented here');
+        }
+
+        function generateCustomReport() {
+            // Open custom report modal
+            alert('Custom report builder would open here');
+        }
+
+        function startRealTimeUpdates() {
+            // Update metrics every 30 seconds
+            setInterval(() => {
+                updateMetrics();
+            }, 30000);
+        }
+
+        function updateMetrics() {
+            // Simulate real-time metric updates
+            const metrics = {
+                totalPatients: Math.floor(Math.random() * 100) + 1200,
+                todayAppointments: Math.floor(Math.random() * 20) + 40,
+                monthlyRevenue: '$' + (Math.floor(Math.random() * 5000) + 20000).toLocaleString(),
+                bedOccupancy: Math.floor(Math.random() * 20) + 70 + '%'
+            };
+            
+            Object.keys(metrics).forEach(key => {
+                const element = document.getElementById(key);
+                if (element) {
+                    element.textContent = metrics[key];
+                }
+            });
+        }
+    </script>
+}
+
+<style>
+    .card {
+        transition: transform 0.2s ease-in-out;
+    }
+    
+    .card:hover {
+        transform: translateY(-2px);
+    }
+    
+    .bg-primary, .bg-success, .bg-warning, .bg-info {
+        background: linear-gradient(135deg, var(--bs-primary), var(--bs-primary-dark)) !important;
+    }
+    
+    .bg-success {
+        background: linear-gradient(135deg, var(--bs-success), var(--bs-success-dark)) !important;
+    }
+    
+    .bg-warning {
+        background: linear-gradient(135deg, var(--bs-warning), var(--bs-warning-dark)) !important;
+    }
+    
+    .bg-info {
+        background: linear-gradient(135deg, var(--bs-info), var(--bs-info-dark)) !important;
+    }
+    
+    canvas {
+        transition: opacity 0.3s ease;
+    }
+</style>

@@ -1,0 +1,443 @@
+@model HospitalManagement.Models.Staff
+
+@{
+    ViewData["Title"] = "Staff Details";
+}
+
+<div class="row">
+    <div class="col-md-10 offset-md-1">
+        <!-- Staff Profile Header -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-auto">
+                        <div class="avatar-lg">
+                            <div class="avatar-initial rounded-circle @(Model.IsActive ? "bg-primary" : "bg-secondary") text-white">
+                                @Model.FirstName.Substring(0, 1)@Model.LastName.Substring(0, 1)
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <h3 class="mb-1">@Model.FirstName @Model.LastName</h3>
+                        <p class="text-muted mb-1">
+                            <i class="fas fa-id-badge me-1"></i>
+                            Employee ID: @Model.EmployeeId
+                        </p>
+                        <div class="d-flex align-items-center">
+                            <span class="badge bg-info me-2">@Model.Position</span>
+                            @if (Model.IsActive)
+                            {
+                                <span class="badge bg-success">
+                                    <i class="fas fa-check"></i> Active
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">
+                                    <i class="fas fa-times"></i> Inactive
+                                </span>
+                            }
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <div class="text-end">
+                            <h5 class="text-success mb-0">$@Model.Salary.ToString("N0")</h5>
+                            <small class="text-muted">Annual Salary</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Personal Information -->
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0">
+                            <i class="fas fa-user text-primary"></i> Personal Information
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <dl class="row">
+                            <dt class="col-sm-4">Full Name:</dt>
+                            <dd class="col-sm-8">@Model.FirstName @Model.LastName</dd>
+                            
+                            <dt class="col-sm-4">Email:</dt>
+                            <dd class="col-sm-8">
+                                <a href="mailto:@Model.Email" class="text-decoration-none">
+                                    <i class="fas fa-envelope me-1"></i>@Model.Email
+                                </a>
+                            </dd>
+                            
+                            <dt class="col-sm-4">Phone:</dt>
+                            <dd class="col-sm-8">
+                                <a href="tel:@Model.Phone" class="text-decoration-none">
+                                    <i class="fas fa-phone me-1"></i>@Model.Phone
+                                </a>
+                            </dd>
+                            
+                            @if (Model.DateOfBirth.HasValue)
+                            {
+                                <dt class="col-sm-4">Date of Birth:</dt>
+                                <dd class="col-sm-8">
+                                    @Model.DateOfBirth.Value.ToString("MMMM dd, yyyy")
+                                    <small class="text-muted">
+                                        (Age: @((DateTime.Now - Model.DateOfBirth.Value).Days / 365) years)
+                                    </small>
+                                </dd>
+                            }
+                            
+                            @if (!string.IsNullOrEmpty(Model.Gender))
+                            {
+                                <dt class="col-sm-4">Gender:</dt>
+                                <dd class="col-sm-8">@Model.Gender</dd>
+                            }
+                            
+                            @if (!string.IsNullOrEmpty(Model.Address))
+                            {
+                                <dt class="col-sm-4">Address:</dt>
+                                <dd class="col-sm-8">@Model.Address</dd>
+                            }
+                        </dl>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Employment Information -->
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0">
+                            <i class="fas fa-briefcase text-primary"></i> Employment Information
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <dl class="row">
+                            <dt class="col-sm-4">Employee ID:</dt>
+                            <dd class="col-sm-8">
+                                <span class="badge bg-dark">@Model.EmployeeId</span>
+                            </dd>
+                            
+                            <dt class="col-sm-4">Position:</dt>
+                            <dd class="col-sm-8">
+                                <span class="badge bg-info">@Model.Position</span>
+                            </dd>
+                            
+                            <dt class="col-sm-4">Department:</dt>
+                            <dd class="col-sm-8">
+                                <i class="fas fa-building me-1 text-muted"></i>
+                                @Model.Department.Name
+                            </dd>
+                            
+                            <dt class="col-sm-4">Hire Date:</dt>
+                            <dd class="col-sm-8">
+                                @Model.HireDate.ToString("MMMM dd, yyyy")
+                                <small class="text-muted">
+                                    (@((DateTime.Now - Model.HireDate).Days / 365) years of service)
+                                </small>
+                            </dd>
+                            
+                            <dt class="col-sm-4">Salary:</dt>
+                            <dd class="col-sm-8">
+                                <span class="text-success fw-bold">$@Model.Salary.ToString("N0")</span>
+                                <small class="text-muted">per year</small>
+                            </dd>
+                            
+                            @if (!string.IsNullOrEmpty(Model.Shift))
+                            {
+                                <dt class="col-sm-4">Shift:</dt>
+                                <dd class="col-sm-8">
+                                    <i class="fas fa-clock me-1 text-muted"></i>
+                                    @Model.Shift
+                                </dd>
+                            }
+                            
+                            <dt class="col-sm-4">Status:</dt>
+                            <dd class="col-sm-8">
+                                @if (Model.IsActive)
+                                {
+                                    <span class="badge bg-success">
+                                        <i class="fas fa-check"></i> Active
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">
+                                        <i class="fas fa-times"></i> Inactive
+                                    </span>
+                                }
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Emergency Contact Information -->
+        @if (!string.IsNullOrEmpty(Model.EmergencyContact) || !string.IsNullOrEmpty(Model.EmergencyPhone))
+        {
+            <div class="row">
+                <div class="col-12">
+                    <div class="card mb-4">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0">
+                                <i class="fas fa-phone-alt text-primary"></i> Emergency Contact
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                @if (!string.IsNullOrEmpty(Model.EmergencyContact))
+                                {
+                                    <div class="col-md-6">
+                                        <dt>Contact Name:</dt>
+                                        <dd>@Model.EmergencyContact</dd>
+                                    </div>
+                                }
+                                @if (!string.IsNullOrEmpty(Model.EmergencyPhone))
+                                {
+                                    <div class="col-md-6">
+                                        <dt>Contact Phone:</dt>
+                                        <dd>
+                                            <a href="tel:@Model.EmergencyPhone" class="text-decoration-none">
+                                                <i class="fas fa-phone me-1"></i>@Model.EmergencyPhone
+                                            </a>
+                                        </dd>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Qualifications and Notes -->
+        @if (!string.IsNullOrEmpty(Model.Qualifications) || !string.IsNullOrEmpty(Model.Notes))
+        {
+            <div class="row">
+                @if (!string.IsNullOrEmpty(Model.Qualifications))
+                {
+                    <div class="col-md-6">
+                        <div class="card mb-4">
+                            <div class="card-header bg-light">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-graduation-cap text-primary"></i> Qualifications
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <p class="mb-0">@Model.Qualifications</p>
+                            </div>
+                        </div>
+                    </div>
+                }
+                
+                @if (!string.IsNullOrEmpty(Model.Notes))
+                {
+                    <div class="col-md-6">
+                        <div class="card mb-4">
+                            <div class="card-header bg-light">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-sticky-note text-primary"></i> Additional Notes
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <p class="mb-0">@Model.Notes</p>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+
+        <!-- System Information -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card mb-4">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0">
+                            <i class="fas fa-info-circle text-primary"></i> System Information
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <dl class="row">
+                                    <dt class="col-sm-5">Created Date:</dt>
+                                    <dd class="col-sm-7">
+                                        <i class="fas fa-calendar-plus me-1 text-muted"></i>
+                                        @Model.CreatedDate.ToString("MMMM dd, yyyy 'at' hh:mm tt")
+                                    </dd>
+                                </dl>
+                            </div>
+                            <div class="col-md-6">
+                                <dl class="row">
+                                    <dt class="col-sm-5">Last Updated:</dt>
+                                    <dd class="col-sm-7">
+                                        <i class="fas fa-calendar-edit me-1 text-muted"></i>
+                                        @(Model.UpdatedDate?.ToString("MMMM dd, yyyy 'at' hh:mm tt") ?? "Never updated")
+                                    </dd>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary me-2">
+                            <i class="fas fa-edit"></i> Edit Staff
+                        </a>
+                        
+                        @if (Model.IsActive)
+                        {
+                            <button type="button" class="btn btn-warning me-2" onclick="toggleStatus(@Model.Id, false)">
+                                <i class="fas fa-user-times"></i> Deactivate
+                            </button>
+                        }
+                        else
+                        {
+                            <button type="button" class="btn btn-success me-2" onclick="toggleStatus(@Model.Id, true)">
+                                <i class="fas fa-user-check"></i> Activate
+                            </button>
+                        }
+                        
+                        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger me-2">
+                            <i class="fas fa-trash"></i> Delete
+                        </a>
+                        
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to List
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .avatar-lg {
+        width: 80px;
+        height: 80px;
+    }
+    
+    .avatar-initial {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        font-weight: 600;
+    }
+    
+    .card {
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        border: 1px solid rgba(0, 0, 0, 0.125);
+    }
+    
+    .card-header.bg-light {
+        background-color: #f8f9fa !important;
+        border-bottom: 1px solid #dee2e6;
+    }
+    
+    dl.row dt {
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 0.5rem;
+    }
+    
+    dl.row dd {
+        color: #6c757d;
+        margin-bottom: 0.5rem;
+    }
+    
+    .text-primary {
+        color: #0d6efd !important;
+    }
+    
+    .text-success {
+        color: #198754 !important;
+    }
+    
+    .badge {
+        font-size: 0.75rem;
+    }
+    
+    .btn {
+        border-radius: 0.375rem;
+    }
+    
+    .btn-primary {
+        background-color: #0d6efd;
+        border-color: #0d6efd;
+    }
+    
+    .btn-primary:hover {
+        background-color: #0b5ed7;
+        border-color: #0a58ca;
+    }
+    
+    .text-decoration-none:hover {
+        text-decoration: underline !important;
+    }
+    
+    h3 {
+        color: #212529;
+        font-weight: 600;
+    }
+    
+    h5 {
+        color: #495057;
+        font-weight: 600;
+    }
+</style>
+
+@section Scripts {
+    <script src="https://kit.fontawesome.com/your-fontawesome-kit.js" crossorigin="anonymous"></script>
+    
+    <script>
+        function toggleStatus(staffId, isActive) {
+            const action = isActive ? 'activate' : 'deactivate';
+            const message = `Are you sure you want to ${action} this staff member?`;
+            
+            if (confirm(message)) {
+                // Create a form and submit it
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '@Url.Action("ToggleStatus", "Staff")';
+                
+                const idInput = document.createElement('input');
+                idInput.type = 'hidden';
+                idInput.name = 'id';
+                idInput.value = staffId;
+                
+                const statusInput = document.createElement('input');
+                statusInput.type = 'hidden';
+                statusInput.name = 'isActive';
+                statusInput.value = isActive;
+                
+                // Add CSRF token
+                const token = document.querySelector('input[name="__RequestVerificationToken"]');
+                if (token) {
+                    const tokenInput = document.createElement('input');
+                    tokenInput.type = 'hidden';
+                    tokenInput.name = '__RequestVerificationToken';
+                    tokenInput.value = token.value;
+                    form.appendChild(tokenInput);
+                }
+                
+                form.appendChild(idInput);
+                form.appendChild(statusInput);
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+    </script>
+}

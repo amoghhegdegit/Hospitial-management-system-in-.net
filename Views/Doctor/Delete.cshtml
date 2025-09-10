@@ -1,0 +1,182 @@
+@model HospitalManagement.Models.Doctor
+
+@{
+    ViewData["Title"] = "Delete Doctor";
+}
+
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-exclamation-triangle"></i> @ViewData["Title"]
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning" role="alert">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Warning!</strong> Are you sure you want to delete this doctor? This action cannot be undone.
+                </div>
+
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="alert alert-danger" role="alert">
+                        <i class="fas fa-times-circle"></i>
+                        @TempData["ErrorMessage"]
+                    </div>
+                }
+
+                <!-- Doctor Information -->
+                <div class="row mb-4">
+                    <div class="col-md-3 text-center">
+                        <div class="doctor-avatar mb-3">
+                            <i class="fas fa-user-md fa-4x text-primary"></i>
+                        </div>
+                        @if (Model.IsActive)
+                        {
+                            <span class="badge bg-success">Active</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">Inactive</span>
+                        }
+                    </div>
+                    <div class="col-md-9">
+                        <h5 class="text-primary mb-3">Dr. @Model.FirstName @Model.LastName</h5>
+                        
+                        <dl class="row">
+                            <dt class="col-sm-4">Specialization:</dt>
+                            <dd class="col-sm-8">@Model.Specialization</dd>
+                            
+                            <dt class="col-sm-4">Department:</dt>
+                            <dd class="col-sm-8">@Model.Department?.Name</dd>
+                            
+                            <dt class="col-sm-4">License Number:</dt>
+                            <dd class="col-sm-8">@Model.LicenseNumber</dd>
+                            
+                            <dt class="col-sm-4">Email:</dt>
+                            <dd class="col-sm-8">@Model.Email</dd>
+                            
+                            <dt class="col-sm-4">Phone:</dt>
+                            <dd class="col-sm-8">@Model.Phone</dd>
+                            
+                            <dt class="col-sm-4">Experience:</dt>
+                            <dd class="col-sm-8">@Model.YearsOfExperience years</dd>
+                            
+                            <dt class="col-sm-4">Consultation Fee:</dt>
+                            <dd class="col-sm-8">$@Model.ConsultationFee.ToString("F2")</dd>
+                            
+                            <dt class="col-sm-4">Joined Date:</dt>
+                            <dd class="col-sm-8">@Model.CreatedDate.ToString("MMM dd, yyyy")</dd>
+                        </dl>
+                    </div>
+                </div>
+
+                <!-- Schedule Information -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h6 class="text-secondary mb-2"><i class="fas fa-calendar"></i> Schedule Information</h6>
+                        <dl class="row">
+                            <dt class="col-sm-3">Available Days:</dt>
+                            <dd class="col-sm-9">@Model.AvailableDays</dd>
+                            
+                            <dt class="col-sm-3">Available Hours:</dt>
+                            <dd class="col-sm-9">@Model.AvailableFrom?.ToString(@"hh\:mm") - @Model.AvailableTo?.ToString(@"hh\:mm")</dd>
+                        </dl>
+                    </div>
+                </div>
+
+                <!-- Appointments Warning -->
+                @if (Model.Appointments != null && Model.Appointments.Any())
+                {
+                    <div class="alert alert-info" role="alert">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Note:</strong> This doctor has @Model.Appointments.Count() appointment(s) associated. 
+                        Deleting this doctor will also remove all associated appointments.
+                    </div>
+                    
+                    <div class="mb-3">
+                        <h6 class="text-secondary"><i class="fas fa-calendar-check"></i> Associated Appointments</h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Time</th>
+                                        <th>Patient</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var appointment in Model.Appointments.Take(5))
+                                    {
+                                        <tr>
+                                            <td>@appointment.AppointmentDate.ToString("MMM dd, yyyy")</td>
+                                            <td>@appointment.AppointmentTime.ToString(@"hh\:mm")</td>
+                                            <td>@appointment.Patient?.FirstName @appointment.Patient?.LastName</td>
+                                            <td>
+                                                @switch (appointment.Status)
+                                                {
+                                                    case AppointmentStatus.Scheduled:
+                                                        <span class="badge bg-primary">Scheduled</span>
+                                                        break;
+                                                    case AppointmentStatus.Completed:
+                                                        <span class="badge bg-success">Completed</span>
+                                                        break;
+                                                    case AppointmentStatus.Cancelled:
+                                                        <span class="badge bg-danger">Cancelled</span>
+                                                        break;
+                                                    case AppointmentStatus.InProgress:
+                                                        <span class="badge bg-warning">In Progress</span>
+                                                        break;
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        @if (Model.Appointments.Count() > 5)
+                        {
+                            <p class="text-muted small">Showing 5 of @Model.Appointments.Count() appointments.</p>
+                        }
+                    </div>
+                }
+
+                <!-- Confirmation Form -->
+                <form asp-action="Delete">
+                    <input type="hidden" asp-for="Id" />
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash"></i> Yes, Delete Doctor
+                        </button>
+                        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-info">
+                            <i class="fas fa-eye"></i> View Details
+                        </a>
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to List
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .doctor-avatar {
+        padding: 15px;
+        background-color: #f8f9fa;
+        border-radius: 50%;
+        display: inline-block;
+    }
+    
+    .card {
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        border: 1px solid rgba(0, 0, 0, 0.125);
+    }
+</style>
+
+@section Scripts {
+    <script src="https://kit.fontawesome.com/your-fontawesome-kit.js" crossorigin="anonymous"></script>
+}

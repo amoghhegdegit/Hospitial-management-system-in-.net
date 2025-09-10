@@ -1,0 +1,467 @@
+@model IEnumerable<HospitalManagement.Models.Appointment>
+
+@{
+    ViewData["Title"] = "Appointments";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-calendar-alt"></i> @ViewData["Title"]</h2>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Schedule New Appointment
+    </a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-circle"></i> @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<!-- Advanced Search and Filter Section -->
+<div class="card mb-4 hover-lift">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="fas fa-calendar-search me-2"></i>Search & Filter Appointments</h5>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-info btn-sm" onclick="showTodayAppointments()">
+                <i class="fas fa-calendar-day me-1"></i>Today
+            </button>
+            <button type="button" class="btn btn-outline-warning btn-sm" onclick="showUpcomingAppointments()">
+                <i class="fas fa-clock me-1"></i>Upcoming
+            </button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="toggleAdvancedFilters()">
+                <i class="fas fa-filter me-1"></i>Advanced Filters
+            </button>
+        </div>
+    </div>
+    <div class="card-body">
+        <form method="get" id="appointmentSearchForm">
+            <!-- Basic Search Row -->
+            <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                        <input type="text" class="form-control" id="searchTerm" name="searchTerm" 
+                               value="@ViewBag.SearchTerm" placeholder="Search patient, doctor, or notes...">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" id="status" name="status">
+                        <option value="">All Status</option>
+                        <option value="Scheduled" selected="@(ViewBag.Status == "Scheduled")">📅 Scheduled</option>
+                        <option value="Confirmed" selected="@(ViewBag.Status == "Confirmed")">✅ Confirmed</option>
+                        <option value="InProgress" selected="@(ViewBag.Status == "InProgress")">🔄 In Progress</option>
+                        <option value="Completed" selected="@(ViewBag.Status == "Completed")">✔️ Completed</option>
+                        <option value="Cancelled" selected="@(ViewBag.Status == "Cancelled")">❌ Cancelled</option>
+                        <option value="NoShow" selected="@(ViewBag.Status == "NoShow")">👻 No Show</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <input type="date" class="form-control" id="dateFrom" name="dateFrom" value="@ViewBag.DateFrom" title="From Date">
+                </div>
+                <div class="col-md-2">
+                    <input type="date" class="form-control" id="dateTo" name="dateTo" value="@ViewBag.DateTo" title="To Date">
+                </div>
+                <div class="col-md-1">
+                    <div class="d-grid gap-1">
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            <i class="fas fa-search"></i>
+                        </button>
+                        <a href="@Url.Action("Index")" class="btn btn-outline-secondary btn-sm">
+                            <i class="fas fa-times"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Advanced Filters (Initially Hidden) -->
+            <div id="advancedAppointmentFilters" class="row g-3" style="display: none;">
+                <div class="col-md-3">
+                    <label class="form-label">Doctor</label>
+                    <select class="form-select" id="doctorId" name="doctorId">
+                        <option value="">All Doctors</option>
+                        @if (ViewBag.Doctors != null)
+                        {
+                            @foreach (var doctor in ViewBag.Doctors)
+                            {
+                                <option value="@doctor.Value" selected="@(doctor.Value == ViewBag.DoctorId?.ToString())">
+                                    @doctor.Text
+                                </option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Department</label>
+                    <select class="form-select" name="departmentId">
+                        <option value="">All Departments</option>
+                        <option value="1">Cardiology</option>
+                        <option value="2">Neurology</option>
+                        <option value="3">Orthopedics</option>
+                        <option value="4">Pediatrics</option>
+                        <option value="5">Emergency</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Appointment Type</label>
+                    <select class="form-select" name="appointmentType">
+                        <option value="">All Types</option>
+                        <option value="Consultation">Consultation</option>
+                        <option value="Follow-up">Follow-up</option>
+                        <option value="Emergency">Emergency</option>
+                        <option value="Surgery">Surgery</option>
+                        <option value="Checkup">Checkup</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Time Range</label>
+                    <select class="form-select" name="timeRange">
+                        <option value="">Any Time</option>
+                        <option value="morning">Morning (6AM - 12PM)</option>
+                        <option value="afternoon">Afternoon (12PM - 6PM)</option>
+                        <option value="evening">Evening (6PM - 10PM)</option>
+                    </select>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Appointments Table -->
+<div class="card">
+    <div class="card-body">
+        @if (Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date & Time</th>
+                            <th>Patient</th>
+                            <th>Doctor</th>
+                            <th>Department</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th>Duration</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var appointment in Model)
+                        {
+                            <tr class="@(appointment.AppointmentDate < DateTime.Now && appointment.Status == AppointmentStatus.Scheduled ? "table-warning" : "")">
+                                <td>
+                                    <div class="fw-bold">@appointment.AppointmentDate.ToString("MMM dd, yyyy")</div>
+                                    <small class="text-muted">@appointment.AppointmentDate.ToString("hh:mm tt")</small>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-sm me-2">
+                                            <div class="avatar-initial rounded-circle bg-primary text-white">
+                                                @appointment.Patient.FirstName.Substring(0, 1)@appointment.Patient.LastName.Substring(0, 1)
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold">@appointment.Patient.FirstName @appointment.Patient.LastName</div>
+                                            <small class="text-muted">@appointment.Patient.Phone</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="fw-bold">Dr. @appointment.Doctor.FirstName @appointment.Doctor.LastName</div>
+                                    <small class="text-muted">@appointment.Doctor.Specialization</small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">@appointment.Doctor.Department.Name</span>
+                                </td>
+                                <td>
+                                    @if (appointment.AppointmentType == AppointmentType.Consultation)
+                                    {
+                                        <span class="badge bg-primary">Consultation</span>
+                                    }
+                                    else if (appointment.AppointmentType == AppointmentType.FollowUp)
+                                    {
+                                        <span class="badge bg-secondary">Follow-up</span>
+                                    }
+                                    else if (appointment.AppointmentType == AppointmentType.Emergency)
+                                    {
+                                        <span class="badge bg-danger">Emergency</span>
+                                    }
+                                    else if (appointment.AppointmentType == AppointmentType.Routine)
+                                    {
+                                        <span class="badge bg-success">Routine</span>
+                                    }
+                                </td>
+                                <td>
+                                    @switch (appointment.Status)
+                                    {
+                                        case AppointmentStatus.Scheduled:
+                                            <span class="badge bg-warning text-dark">Scheduled</span>
+                                            break;
+                                        case AppointmentStatus.Confirmed:
+                                            <span class="badge bg-info">Confirmed</span>
+                                            break;
+                                        case AppointmentStatus.InProgress:
+                                            <span class="badge bg-primary">In Progress</span>
+                                            break;
+                                        case AppointmentStatus.Completed:
+                                            <span class="badge bg-success">Completed</span>
+                                            break;
+                                        case AppointmentStatus.Cancelled:
+                                            <span class="badge bg-danger">Cancelled</span>
+                                            break;
+                                        case AppointmentStatus.NoShow:
+                                            <span class="badge bg-dark">No Show</span>
+                                            break;
+                                    }
+                                </td>
+                                <td>
+                                    <span class="text-muted">@appointment.Duration min</span>
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a asp-action="Details" asp-route-id="@appointment.Id" 
+                                           class="btn btn-sm btn-outline-info" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        @if (appointment.Status == AppointmentStatus.Scheduled || appointment.Status == AppointmentStatus.Confirmed)
+                                        {
+                                            <a asp-action="Edit" asp-route-id="@appointment.Id" 
+                                               class="btn btn-sm btn-outline-primary" title="Edit">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                        }
+                                        @if (appointment.Status != AppointmentStatus.Completed && appointment.Status != AppointmentStatus.Cancelled)
+                                        {
+                                            <button type="button" class="btn btn-sm btn-outline-success" 
+                                                    onclick="updateStatus(@appointment.Id, 'Completed')" title="Mark as Completed">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-outline-danger" 
+                                                    onclick="updateStatus(@appointment.Id, 'Cancelled')" title="Cancel">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        }
+                                        <a asp-action="Delete" asp-route-id="@appointment.Id" 
+                                           class="btn btn-sm btn-outline-danger" title="Delete">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">No appointments found</h5>
+                <p class="text-muted">Try adjusting your search criteria or schedule a new appointment.</p>
+                <a asp-action="Create" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Schedule New Appointment
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Quick Stats Cards -->
+<div class="row mt-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Today's Appointments</h6>
+                        <h3 class="mb-0">@ViewBag.TodayCount</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-calendar-day fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Completed</h6>
+                        <h3 class="mb-0">@ViewBag.CompletedCount</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-check-circle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-dark">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Pending</h6>
+                        <h3 class="mb-0">@ViewBag.PendingCount</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-clock fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-danger text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Cancelled</h6>
+                        <h3 class="mb-0">@ViewBag.CancelledCount</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-times-circle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .avatar-sm {
+        width: 40px;
+        height: 40px;
+    }
+    
+    .avatar-initial {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: 600;
+    }
+    
+    .table-warning {
+        background-color: rgba(255, 193, 7, 0.1) !important;
+    }
+    
+    .btn-group .btn {
+        margin-right: 2px;
+    }
+    
+    .btn-group .btn:last-child {
+        margin-right: 0;
+    }
+    
+    .card {
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        border: 1px solid rgba(0, 0, 0, 0.125);
+    }
+</style>
+
+@section Scripts {
+    <script>
+        function updateStatus(appointmentId, status) {
+            if (confirm(`Are you sure you want to mark this appointment as ${status.toLowerCase()}?`)) {
+                // Create a form and submit it
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '@Url.Action("UpdateStatus", "Appointment")';
+                
+                const idInput = document.createElement('input');
+                idInput.type = 'hidden';
+                idInput.name = 'id';
+                idInput.value = appointmentId;
+                
+                const statusInput = document.createElement('input');
+                statusInput.type = 'hidden';
+                statusInput.name = 'status';
+                statusInput.value = status;
+                
+                const tokenInput = document.createElement('input');
+                tokenInput.type = 'hidden';
+                tokenInput.name = '__RequestVerificationToken';
+                tokenInput.value = $('input[name="__RequestVerificationToken"]').val();
+                
+                form.appendChild(idInput);
+                form.appendChild(statusInput);
+                form.appendChild(tokenInput);
+                
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+        
+        function toggleAdvancedFilters() {
+            const advancedFilters = document.getElementById('advancedAppointmentFilters');
+            const toggleBtn = event.target.closest('button');
+            
+            if (advancedFilters.style.display === 'none' || advancedFilters.style.display === '') {
+                advancedFilters.style.display = 'block';
+                toggleBtn.innerHTML = '<i class="fas fa-filter me-1"></i>Hide Filters';
+                toggleBtn.classList.remove('btn-outline-secondary');
+                toggleBtn.classList.add('btn-secondary');
+            } else {
+                advancedFilters.style.display = 'none';
+                toggleBtn.innerHTML = '<i class="fas fa-filter me-1"></i>Advanced Filters';
+                toggleBtn.classList.remove('btn-secondary');
+                toggleBtn.classList.add('btn-outline-secondary');
+            }
+        }
+        
+        function showTodayAppointments() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('dateFrom').value = today;
+            document.getElementById('dateTo').value = today;
+            document.getElementById('appointmentSearchForm').submit();
+        }
+        
+        function showUpcomingAppointments() {
+            const today = new Date().toISOString().split('T')[0];
+            const nextWeek = new Date();
+            nextWeek.setDate(nextWeek.getDate() + 7);
+            const nextWeekStr = nextWeek.toISOString().split('T')[0];
+            
+            document.getElementById('dateFrom').value = today;
+            document.getElementById('dateTo').value = nextWeekStr;
+            document.getElementById('appointmentSearchForm').submit();
+        }
+        
+        // Auto-submit form when filters change
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('appointmentSearchForm');
+            const selects = form.querySelectorAll('select[name="doctorId"], select[name="departmentId"], select[name="appointmentType"], select[name="timeRange"]');
+            const dateInputs = form.querySelectorAll('input[type="date"]');
+            
+            selects.forEach(select => {
+                select.addEventListener('change', function() {
+                    form.submit();
+                });
+            });
+            
+            dateInputs.forEach(input => {
+                input.addEventListener('change', function() {
+                    if (this.value) {
+                        form.submit();
+                    }
+                });
+            });
+        });
+    </script>
+}
